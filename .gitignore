@@ -1,0 +1,23 @@
+# zavisnosti i build
+node_modules/
+dist/
+.angular/
+
+# tajne i lokalna podešavanja
+.env
+.env.*
+!.env.example
+
+# logovi
+*.log
+npm-debug.log*
+
+# editori i OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# docker lokalni podaci (ako koristiš bind mount umesto volumena)
+mongo_data/
+redis_data/
