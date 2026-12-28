@@ -19,3 +19,14 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
+
+  deploy:
+    needs: [check]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    permissions: {}
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - run: /home/kovja/deploy.sh /home/kovja/Napredne-Baze-2 main blog-api
