@@ -20,4 +20,3 @@ Thumbs.db
 
 # docker lokalni podaci (ako koristiš bind mount umesto volumena)
 mongo_data/
-redis_data/
