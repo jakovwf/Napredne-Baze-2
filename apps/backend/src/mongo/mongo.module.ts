@@ -5,6 +5,6 @@ import { MongoSetupService } from './mongo-setup.service';
 @Global()
 @Module({
   providers: [MongoService, MongoSetupService],
-  exports: [MongoService],
+  exports: [MongoService, MongoSetupService],
 })
 export class MongoModule {}

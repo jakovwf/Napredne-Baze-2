@@ -14,7 +14,18 @@ import {
 export class MongoSetupService implements OnModuleInit {
   constructor(private readonly mongo: MongoService) {}
 
-  async onModuleInit(): Promise<void> {
+  private ready?: Promise<void>;
+
+  onModuleInit(): Promise<void> {
+    return this.ensureReady();
+  }
+
+  ensureReady(): Promise<void> {
+    this.ready ??= this.setup();
+    return this.ready;
+  }
+
+  private async setup(): Promise<void> {
     await this.setupCollections();
     await this.setupIndexes();
   }
