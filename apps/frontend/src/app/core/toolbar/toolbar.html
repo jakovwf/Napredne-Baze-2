@@ -1,0 +1,15 @@
+<mat-toolbar>
+  <a class="brand" routerLink="/">Blog</a>
+  <span class="spacer"></span>
+  @if (store.user(); as user) {
+    <a mat-button routerLink="/moji-blogovi">Moji blogovi</a>
+    @if (store.isAdmin()) {
+      <a mat-button routerLink="/admin">Admin</a>
+    }
+    <span class="username">{{ user.username }}</span>
+    <button mat-button type="button" (click)="logout()">Odjava</button>
+  } @else {
+    <a mat-button routerLink="/prijava">Prijava</a>
+    <a mat-button routerLink="/registracija">Registracija</a>
+  }
+</mat-toolbar>

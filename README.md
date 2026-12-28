@@ -36,7 +36,7 @@ cp .env.local.example .env.local
 npm ci
 npm run build -w @blog/shared
 npm run start:dev -w @blog/backend
-npm start -w @blog/frontend
+npm start -w @blog/frontend   # http://localhost:4200, /api ide preko proxy.conf.json
 ```
 
 ## Promenljive okruženja
