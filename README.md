@@ -65,4 +65,6 @@ npm test
 npm run test:integration
 ```
 
-`npm test` pokreće unit testove. Integracioni testovi traže Mongo na `127.0.0.1:27017` i koriste isključivo bazu `blog_test`.
+`npm test` pokreće unit testove (zahteva izgrađen `@blog/shared`, što radi `npm run build`). `npm run test:integration` traži Mongo na `127.0.0.1:27017` (dev override iz odeljka Razvoj), koristi isključivo bazu `blog_test` i briše je pri svakom pokretanju. Pokretanje sa drugom bazom (`MONGO_DB`) se odbija.
+
+CI (`.github/workflows/ci.yml`) na push u `main` i pull request radi: `npm ci`, build `@blog/shared`, lint, build, unit testovi.
