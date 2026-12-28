@@ -1,0 +1,24 @@
+<section class="card">
+  <h1>Prijava</h1>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>Korisničko ime</mat-label>
+      <input matInput formControlName="username" autocomplete="username" />
+      @if (form.controls.username.errors; as errors) {
+        <mat-error>{{ usernameError() }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Lozinka</mat-label>
+      <input matInput type="password" formControlName="password" autocomplete="current-password" />
+      @if (form.controls.password.errors; as errors) {
+        <mat-error>{{ passwordError() }}</mat-error>
+      }
+    </mat-form-field>
+    @for (message of store.errors(); track message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+    <button mat-flat-button type="submit" [disabled]="store.busy()">Prijava</button>
+  </form>
+  <p class="alt">Nemate nalog? <a routerLink="/registracija">Registrujte se</a></p>
+</section>

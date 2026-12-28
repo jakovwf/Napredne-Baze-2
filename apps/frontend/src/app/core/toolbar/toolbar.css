@@ -1,0 +1,14 @@
+.brand {
+  color: inherit;
+  font: var(--mat-sys-title-large);
+  text-decoration: none;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.username {
+  margin: 0 8px;
+  font-weight: 500;
+}
