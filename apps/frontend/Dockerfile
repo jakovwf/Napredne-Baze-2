@@ -1,13 +1,14 @@
-# ---- build ----
 FROM node:24-alpine AS build
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build -- --configuration production
+COPY package.json package-lock.json ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/frontend/package.json apps/frontend/
+RUN npm ci -w @blog/frontend
+COPY packages/shared packages/shared
+COPY apps/frontend apps/frontend
+RUN npm run build -w @blog/shared && npm run build -w @blog/frontend -- --configuration production
 
-# ---- serve ----
 FROM nginx:1.27-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
+COPY apps/frontend/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/apps/frontend/dist/frontend/browser /usr/share/nginx/html
 EXPOSE 80
