@@ -1,0 +1,84 @@
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        @for (cell of table().header; track $index) {
+          <th>
+            <input
+              #field
+              class="plain-input"
+              [value]="cell"
+              [maxLength]="limits.maxCellLength"
+              [attr.aria-label]="'Zaglavlje kolone ' + ($index + 1)"
+              [placeholder]="'Kolona ' + ($index + 1)"
+              (input)="setHeader($index, field.value)"
+            />
+          </th>
+        }
+        <td></td>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of table().rows; track $index; let r = $index) {
+        <tr>
+          @for (cell of row; track $index) {
+            <td>
+              <input
+                #field
+                class="plain-input"
+                [value]="cell"
+                [maxLength]="limits.maxCellLength"
+                [attr.aria-label]="'Red ' + (r + 1) + ', kolona ' + ($index + 1)"
+                (input)="setCell(r, $index, field.value)"
+              />
+            </td>
+          }
+          <td>
+            <button
+              mat-button
+              type="button"
+              [attr.aria-label]="'Ukloni red ' + (r + 1)"
+              (click)="removeRow(r)"
+            >
+              Ukloni red
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr>
+        @for (cell of table().header; track $index) {
+          <td>
+            <button
+              mat-button
+              type="button"
+              [disabled]="table().header.length <= limits.minColumns"
+              [attr.aria-label]="'Ukloni kolonu ' + ($index + 1)"
+              (click)="removeColumn($index)"
+            >
+              Ukloni kolonu
+            </button>
+          </td>
+        }
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+<button
+  mat-button
+  type="button"
+  [disabled]="table().rows.length >= limits.maxRows"
+  (click)="addRow()"
+>
+  Dodaj red
+</button>
+<button
+  mat-button
+  type="button"
+  [disabled]="table().header.length >= limits.maxColumns"
+  (click)="addColumn()"
+>
+  Dodaj kolonu
+</button>

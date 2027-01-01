@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { PostStatus } from '@blog/shared';
 import { Observable } from 'rxjs';
-import { PostDetails, PostSummary } from './post-summary';
+import { PostContent, PostDetails, PostSummary } from './post-summary';
 
 const URL = '/api/my/posts';
 
@@ -22,6 +22,10 @@ export class PostsApi {
 
   create(title: string): Observable<PostSummary> {
     return this.http.post<PostSummary>(URL, { title });
+  }
+
+  update(id: string, content: PostContent, version: number): Observable<PostDetails> {
+    return this.http.put<PostDetails>(`${URL}/${id}`, { ...content, version });
   }
 
   publish(id: string, version: number): Observable<PostSummary> {

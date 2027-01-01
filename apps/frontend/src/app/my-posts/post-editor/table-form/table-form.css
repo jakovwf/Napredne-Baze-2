@@ -1,0 +1,22 @@
+.scroll {
+  padding-bottom: 6px;
+  overflow: auto hidden;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 2px 4px 2px 0;
+  white-space: nowrap;
+}
+
+input {
+  min-width: 140px;
+}
+
+th input {
+  font-weight: 600;
+}

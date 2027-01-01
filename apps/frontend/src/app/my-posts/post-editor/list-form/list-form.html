@@ -1,0 +1,24 @@
+@for (item of items(); track $index) {
+  <div class="item">
+    <input
+      #field
+      class="plain-input"
+      [value]="item"
+      [maxLength]="limits.maxItemLength"
+      [attr.aria-label]="'Stavka ' + ($index + 1)"
+      [placeholder]="'Stavka ' + ($index + 1)"
+      (input)="set($index, field.value)"
+    />
+    <button
+      mat-button
+      type="button"
+      [attr.aria-label]="'Ukloni stavku ' + ($index + 1)"
+      (click)="remove($index)"
+    >
+      Ukloni
+    </button>
+  </div>
+}
+<button mat-button type="button" [disabled]="items().length >= limits.maxItems" (click)="add()">
+  Dodaj stavku
+</button>

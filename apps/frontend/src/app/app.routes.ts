@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { adminGuard } from './auth/admin-guard';
 import { authGuard } from './auth/auth-guard';
 import { guestGuard } from './auth/guest-guard';
+import { unsavedChangesGuard } from './my-posts/unsaved-changes-guard';
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./home/home').then((m) => m.Home) },
@@ -28,6 +29,7 @@ export const routes: Routes = [
   {
     path: 'moji-blogovi/:id',
     canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./my-posts/post-editor/post-editor').then((m) => m.PostEditor),
   },
   {

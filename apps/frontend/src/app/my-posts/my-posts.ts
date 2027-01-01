@@ -7,8 +7,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { PostStatus } from '@blog/shared';
-import { firstValueFrom } from 'rxjs';
-import { ConfirmDelete } from './confirm-delete/confirm-delete';
+import { confirm } from '../core/confirm-dialog/confirm-dialog';
 import { MyPostsStore } from './my-posts.store';
 import { PostSummary, STATUS_LABELS } from './post-summary';
 
@@ -43,9 +42,11 @@ export class MyPosts {
   }
 
   protected async confirmDelete(post: PostSummary): Promise<void> {
-    const dialog = this.dialog.open<ConfirmDelete, string, boolean>(ConfirmDelete, {
-      data: post.title,
+    const confirmed = await confirm(this.dialog, {
+      title: 'Brisanje bloga',
+      message: `Blog „${post.title}“ biće trajno obrisan, zajedno sa verzijama, reakcijama i komentarima.`,
+      action: 'Obriši',
     });
-    if (await firstValueFrom(dialog.afterClosed())) await this.store.delete(post);
+    if (confirmed) await this.store.delete(post);
   }
 }

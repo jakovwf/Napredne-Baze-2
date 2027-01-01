@@ -16,6 +16,11 @@ export interface PostDetails extends PostSummary {
   blocks: Block[];
 }
 
+export type PostContent = Pick<
+  PostDetails,
+  'title' | 'excerpt' | 'tags' | 'coverImageId' | 'blocks'
+>;
+
 export const STATUS_LABELS: Record<PostStatus, string> = {
   draft: 'Nacrt',
   scheduled: 'Zakazan',
