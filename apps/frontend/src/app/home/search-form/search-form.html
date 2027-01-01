@@ -1,0 +1,15 @@
+<form role="search" (submit)="submit($event, field.value)">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Pretraga blogova</mat-label>
+    <input
+      #field
+      matInput
+      type="search"
+      enterkeyhint="search"
+      autocomplete="off"
+      [value]="query() ?? ''"
+      [maxLength]="maxLength"
+    />
+  </mat-form-field>
+  <button mat-flat-button type="submit">Traži</button>
+</form>

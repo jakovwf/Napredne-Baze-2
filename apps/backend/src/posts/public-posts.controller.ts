@@ -14,6 +14,11 @@ export class PublicPostsController {
     return this.posts.list(query);
   }
 
+  @Get(':slug/related')
+  related(@Param('slug') slug: string) {
+    return this.posts.listRelated(slug);
+  }
+
   @Get(':slug')
   @UseGuards(OptionalSessionGuard)
   get(@Param('slug') slug: string, @CurrentUser() user?: AuthUser) {
