@@ -93,6 +93,7 @@ describe('moji blogovi', () => {
 
     expect(body.blocks).toEqual(allBlocks);
     expect(body).not.toHaveProperty('plainText');
+    expect(body).not.toHaveProperty('views');
     expect(body).toMatchObject({ status: 'draft', version: 1, slug: 'svi-blokovi' });
     expect(body.stats).toMatchObject({ blockCount: allBlocks.length, blockTypes: { quote: 2 } });
 
@@ -152,6 +153,7 @@ describe('moji blogovi', () => {
     expect(item).toMatchObject({ title: 'Za listu' });
     expect(item).not.toHaveProperty('blocks');
     expect(item).not.toHaveProperty('plainText');
+    expect(item).not.toHaveProperty('views');
 
     expect((await author.get('/api/my/posts?status=published').expect(200)).body).toEqual([]);
     expect((await other.get('/api/my/posts').expect(200)).body).toEqual([]);

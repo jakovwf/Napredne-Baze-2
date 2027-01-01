@@ -25,7 +25,7 @@ export class PostsRepositoryService {
   listByAuthor(authorId: ObjectId, status?: PostStatus): Promise<PostSummaryDoc[]> {
     return this.posts
       .find(status ? { authorId, status } : { authorId })
-      .project<PostSummaryDoc>({ blocks: 0, plainText: 0 })
+      .project<PostSummaryDoc>({ blocks: 0, plainText: 0, views: 0 })
       .sort({ updatedAt: -1 })
       .toArray();
   }

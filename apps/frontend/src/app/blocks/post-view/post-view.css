@@ -10,22 +10,7 @@
   white-space: pre-wrap;
 }
 
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 20px;
-  padding: 0;
-  list-style: none;
-}
-
-.tags li {
-  padding: 0 10px;
-  border-radius: 12px;
-  background: var(--mat-sys-surface-container-highest);
-  font-size: 0.875rem;
-}
-
+app-tag-list,
 app-image-block {
   display: block;
   margin-bottom: 20px;

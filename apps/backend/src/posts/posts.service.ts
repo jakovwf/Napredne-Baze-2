@@ -92,7 +92,7 @@ function toSummary({ _id, ...post }: PostSummaryDoc) {
 }
 
 function toDetails({ _id, ...post }: PostDoc) {
-  return { id: _id, ...post, plainText: undefined };
+  return { id: _id, ...post, plainText: undefined, views: undefined };
 }
 
 @Injectable()

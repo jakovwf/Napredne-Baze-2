@@ -1,0 +1,3 @@
+<span>{{ post().authorName }}</span>
+<time [attr.datetime]="post().publishedAt">{{ post().publishedAt | date: 'dd.MM.yyyy.' }}</time>
+<span>{{ post().readingMinutes }} min čitanja</span>

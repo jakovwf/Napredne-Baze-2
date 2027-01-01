@@ -7,6 +7,10 @@ import { unsavedChangesGuard } from './my-posts/unsaved-changes-guard';
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./home/home').then((m) => m.Home) },
   {
+    path: 'blog/:slug',
+    loadComponent: () => import('./post-page/post-page').then((m) => m.PostPage),
+  },
+  {
     path: 'prijava',
     canActivate: [guestGuard],
     loadComponent: () => import('./auth/login/login').then((m) => m.Login),

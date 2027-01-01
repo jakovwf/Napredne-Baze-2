@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

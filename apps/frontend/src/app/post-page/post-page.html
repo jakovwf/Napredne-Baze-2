@@ -1,0 +1,21 @@
+@if (notFound()) {
+  <h1>Blog ne postoji</h1>
+  <p>Možda je obrisan ili više nije objavljen.</p>
+  <a mat-stroked-button routerLink="/">Na početnu</a>
+} @else {
+  <a class="back" routerLink="/" [queryParams]="{ tag: listTag }">Nazad na blogove</a>
+  @if (post(); as post) {
+    <article>
+      <app-post-view [post]="post" [meta]="post" />
+    </article>
+  } @else if (errors().length > 0) {
+    <div role="alert">
+      @for (message of errors(); track message) {
+        <p class="error">{{ message }}</p>
+      }
+      <button mat-stroked-button type="button" (click)="load(slug())">Pokušaj ponovo</button>
+    </div>
+  } @else {
+    <mat-progress-bar mode="indeterminate" aria-label="Učitavanje bloga" />
+  }
+}
