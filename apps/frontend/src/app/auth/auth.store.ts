@@ -1,8 +1,9 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { computed, inject } from '@angular/core';
 import { AuthUser } from '@blog/shared';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
+import { errorMessages } from '../core/error-messages';
 
 interface AuthState {
   user: AuthUser | null;
@@ -12,15 +13,6 @@ interface AuthState {
 }
 
 const initialState: AuthState = { user: null, loaded: false, busy: false, errors: [] };
-
-function errorMessages(error: unknown): string[] {
-  if (!(error instanceof HttpErrorResponse)) return ['Došlo je do neočekivane greške'];
-  if (error.status === 0) return ['Server nije dostupan, pokušajte ponovo'];
-  if (error.status >= 500) return ['Došlo je do greške na serveru'];
-  const message = error.error?.message;
-  if (Array.isArray(message)) return message.map(String);
-  return [typeof message === 'string' ? message : 'Zahtev nije uspeo'];
-}
 
 export const AuthStore = signalStore(
   { providedIn: 'root' },

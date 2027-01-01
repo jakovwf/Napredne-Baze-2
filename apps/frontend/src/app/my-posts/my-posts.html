@@ -1,2 +1,87 @@
-<h1>Moji blogovi</h1>
-<p>Uskoro.</p>
+<header>
+  <h1>Moji blogovi</h1>
+  <a mat-flat-button routerLink="/moji-blogovi/novi">Novi blog</a>
+</header>
+
+<mat-chip-listbox aria-label="Filter po statusu" [hideSingleSelectionIndicator]="true">
+  @for (filter of filters; track filter.label) {
+    <mat-chip-option
+      [selected]="store.status() === filter.status"
+      [selectable]="store.status() !== filter.status"
+      (click)="store.load(filter.status)"
+      >{{ filter.label }}</mat-chip-option
+    >
+  }
+</mat-chip-listbox>
+
+<div class="progress">
+  @if (store.loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Učitavanje blogova" />
+  }
+</div>
+
+@if (store.errors().length > 0) {
+  <div class="state" role="alert">
+    @for (message of store.errors(); track message) {
+      <p class="error">{{ message }}</p>
+    }
+    <button mat-stroked-button type="button" (click)="store.load(store.status())">
+      Pokušaj ponovo
+    </button>
+  </div>
+} @else {
+  @for (post of store.posts(); track post.id) {
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <h2>{{ post.title }}</h2>
+        <p class="meta">
+          <span class="status" [class]="post.status">{{ statusLabels[post.status] }}</span>
+          Izmenjen {{ post.updatedAt | date: 'dd.MM.yyyy. HH:mm' }}
+        </p>
+        @if (post.status === 'removed') {
+          <p class="reason">Razlog uklanjanja: {{ post.removedReason }}</p>
+        }
+      </mat-card-content>
+      <mat-card-actions>
+        @if (post.status !== 'removed') {
+          <a mat-button [routerLink]="['/moji-blogovi', post.id]">Izmeni</a>
+        }
+        @if (post.status === 'draft') {
+          <button
+            mat-button
+            type="button"
+            [disabled]="store.busyId() !== null || store.loading()"
+            (click)="store.publish(post)"
+          >
+            Objavi
+          </button>
+        }
+        @if (post.status === 'published') {
+          <button
+            mat-button
+            type="button"
+            [disabled]="store.busyId() !== null || store.loading()"
+            (click)="store.unpublish(post)"
+          >
+            Povuci
+          </button>
+        }
+        <button
+          mat-button
+          type="button"
+          class="delete"
+          [disabled]="store.busyId() !== null || store.loading()"
+          (click)="confirmDelete(post)"
+        >
+          Obriši
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  } @empty {
+    @if (!store.loading()) {
+      <p class="state">
+        {{ store.status() ? 'Nema blogova sa ovim statusom.' : 'Još nemate nijedan blog.' }}
+      </p>
+    }
+  }
+}

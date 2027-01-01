@@ -1,0 +1,69 @@
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+h1 {
+  margin: 0;
+}
+
+.progress {
+  height: 4px;
+  margin: 12px 0;
+}
+
+mat-card {
+  margin-bottom: 12px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.status {
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface);
+}
+
+.status.published {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.status.removed {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.reason {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.state {
+  padding: 32px 0;
+  text-align: center;
+}
+
+.error,
+.delete:not(:disabled) {
+  color: var(--mat-sys-error);
+}

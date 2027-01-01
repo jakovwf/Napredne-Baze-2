@@ -21,6 +21,16 @@ export const routes: Routes = [
     loadComponent: () => import('./my-posts/my-posts').then((m) => m.MyPosts),
   },
   {
+    path: 'moji-blogovi/novi',
+    canActivate: [authGuard],
+    loadComponent: () => import('./my-posts/new-post/new-post').then((m) => m.NewPost),
+  },
+  {
+    path: 'moji-blogovi/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./my-posts/post-editor/post-editor').then((m) => m.PostEditor),
+  },
+  {
     path: 'admin',
     canActivate: [adminGuard],
     loadComponent: () => import('./admin/admin').then((m) => m.Admin),

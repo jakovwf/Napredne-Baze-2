@@ -1,4 +1,4 @@
-# Blog
+# BlockPost
 
 Web aplikacija za pisanje i čitanje blogova nad MongoDB bazom. Blog je niz blokova (naslovi, paragrafi, liste, tabele, kod, slike) sačuvan u jednom dokumentu. Registrovani korisnici pišu blogove u blok-editoru i reaguju emoji-jima, a administrator moderira sadržaj i vidi statistiku.
 
