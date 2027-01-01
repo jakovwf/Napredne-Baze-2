@@ -19,6 +19,11 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
+      - name: Mongo replica set
+        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait --wait-timeout 120 mongo
+      - run: npm run test:integration
+        env:
+          MONGO_DB: blog_test
 
   deploy:
     needs: [check]

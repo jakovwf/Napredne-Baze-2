@@ -95,7 +95,7 @@ describe('mongo setup i $jsonSchema validator', () => {
   it('ponovni start MongoSetupService ne greši i čuva validatore', async () => {
     await expect(new MongoSetupService(mongo).onModuleInit()).resolves.toBeUndefined();
 
-    const [info] = await mongo.db.listCollections({ name: 'posts' }).toArray();
+    const [info] = await mongo.db.listCollections({ name: 'posts' }, { nameOnly: false }).toArray();
     expect(info.options).toMatchObject({ validationLevel: 'strict', validationAction: 'error' });
     const indexes = (await posts.indexes()).map((index) => index.name);
     expect(indexes).toEqual(
