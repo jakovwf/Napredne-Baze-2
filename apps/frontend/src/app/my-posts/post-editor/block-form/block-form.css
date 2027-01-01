@@ -38,11 +38,6 @@ mat-form-field {
   white-space: pre;
 }
 
-.preview {
-  display: block;
-  margin-bottom: 20px;
-}
-
 hr {
   border: 0;
   border-top: 1px solid var(--mat-sys-outline-variant);

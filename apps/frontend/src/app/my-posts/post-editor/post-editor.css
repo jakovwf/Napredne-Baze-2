@@ -3,8 +3,6 @@
   max-width: 800px;
 }
 
-h1,
-.excerpt,
 .notice {
   overflow-wrap: anywhere;
 }
@@ -21,7 +19,6 @@ app-block-form {
   margin-bottom: 12px;
 }
 
-.tags,
 .empty {
   color: var(--mat-sys-on-surface-variant);
 }
@@ -51,6 +48,12 @@ footer {
   padding: 12px 0;
   border-top: 1px solid var(--mat-sys-outline-variant);
   background: var(--mat-sys-surface);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .bar,

@@ -5,7 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Block, CalloutVariant, LIMITS } from '@blog/shared';
-import { ImageBlockView } from '../../../blocks/image-block/image-block';
+import { ImageUpload } from '../image-upload/image-upload';
 import { ListForm } from '../list-form/list-form';
 import { BLOCK_LABELS } from '../new-block';
 import { Table, TableForm } from '../table-form/table-form';
@@ -16,6 +16,7 @@ interface BlockFields {
   cite?: string;
   lang?: string;
   code?: string;
+  fileId?: string | null;
   alt?: string;
   caption?: string;
   variant?: CalloutVariant;
@@ -24,7 +25,7 @@ interface BlockFields {
 @Component({
   selector: 'app-block-form',
   imports: [
-    ImageBlockView,
+    ImageUpload,
     ListForm,
     MatButtonModule,
     MatFormFieldModule,

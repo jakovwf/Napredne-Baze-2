@@ -105,7 +105,7 @@
   } @else if (b.type === 'table') {
     <app-table-form [table]="b" (changed)="updateTable($event)" />
   } @else if (b.type === 'image') {
-    <app-image-block class="preview" [block]="b" />
+    <app-image-upload [fileId]="b.fileId" [alt]="b.alt" (changed)="patch({ fileId: $event })" />
     <mat-form-field appearance="outline">
       <mat-label>Alternativni tekst</mat-label>
       <input

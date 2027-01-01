@@ -19,4 +19,7 @@ export const LIMITS = {
   reactions: { maxDistinctEmojis: 20 },
 } as const;
 
+export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
+export type ImageType = (typeof IMAGE_TYPES)[number];
+
 export const WORDS_PER_MINUTE = 200;

@@ -15,7 +15,7 @@ export class Toolbar {
   private readonly router = inject(Router);
 
   protected async logout(): Promise<void> {
+    if ((await this.router.navigateByUrl('/')) === false) return;
     await this.store.logout();
-    await this.router.navigateByUrl('/');
   }
 }
