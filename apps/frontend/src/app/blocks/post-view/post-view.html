@@ -1,0 +1,15 @@
+<h1>{{ post().title.trim() || 'Bez naslova' }}</h1>
+@if (post().excerpt) {
+  <p class="excerpt">{{ post().excerpt }}</p>
+}
+@if (post().tags.length > 0) {
+  <ul class="tags" aria-label="Tagovi">
+    @for (tag of post().tags; track tag) {
+      <li>{{ tag }}</li>
+    }
+  </ul>
+}
+@if (post().coverImageId !== null) {
+  <app-image-block [block]="cover()" />
+}
+<app-block-renderer [blocks]="post().blocks" />

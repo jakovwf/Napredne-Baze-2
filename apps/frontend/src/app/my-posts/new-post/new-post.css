@@ -1,0 +1,16 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 600px;
+}
+
+.error {
+  margin: 0 0 12px;
+  color: var(--mat-sys-error);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}

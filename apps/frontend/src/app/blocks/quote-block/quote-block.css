@@ -1,0 +1,18 @@
+figure {
+  margin: 0;
+  padding: 4px 0 4px 20px;
+  border-left: 4px solid var(--mat-sys-primary);
+}
+
+blockquote {
+  margin: 0;
+  font-size: 1.125rem;
+  font-style: italic;
+  white-space: pre-wrap;
+}
+
+figcaption {
+  margin-top: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9375rem;
+}

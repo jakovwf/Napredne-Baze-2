@@ -1,0 +1,23 @@
+<mat-form-field appearance="outline">
+  <mat-label>Tagovi</mat-label>
+  <mat-chip-grid #grid aria-label="Tagovi">
+    @for (tag of tags(); track tag) {
+      <mat-chip-row (removed)="remove(tag)">
+        {{ tag }}
+        <button matChipRemove type="button" [attr.aria-label]="'Ukloni tag ' + tag">×</button>
+      </mat-chip-row>
+    }
+    <input
+      placeholder="Novi tag"
+      [matChipInputFor]="grid"
+      [matChipInputSeparatorKeyCodes]="separatorCodes"
+      [matChipInputAddOnBlur]="true"
+      [maxLength]="limits.maxLength"
+      (matChipInputTokenEnd)="add($event)"
+    />
+  </mat-chip-grid>
+  <mat-hint>Enter ili zarez dodaje tag, najviše {{ limits.maxCount }}</mat-hint>
+</mat-form-field>
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}

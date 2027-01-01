@@ -1,0 +1,17 @@
+<h1>Novi blog</h1>
+<form (submit)="$event.preventDefault(); submit()" novalidate>
+  <mat-form-field appearance="outline">
+    <mat-label>Naslov</mat-label>
+    <input matInput [formControl]="title" [maxlength]="maxLength" autocomplete="off" />
+    @if (title.invalid) {
+      <mat-error>Unesite naslov bloga</mat-error>
+    }
+  </mat-form-field>
+  @for (message of store.errors(); track message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  <div class="actions">
+    <button mat-flat-button type="submit" [disabled]="store.loading()">Napravi nacrt</button>
+    <a mat-button routerLink="/moji-blogovi">Otkaži</a>
+  </div>
+</form>

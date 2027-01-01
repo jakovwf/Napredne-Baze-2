@@ -1,0 +1,26 @@
+.callout {
+  padding: 12px 16px;
+  border-left: 4px solid #2f5fc4;
+  border-radius: 8px;
+  background: #e8eefb;
+}
+
+.callout.warning {
+  border-color: #a85b00;
+  background: #fdf0dc;
+}
+
+.callout.tip {
+  border-color: #2e7d4f;
+  background: #e5f4ea;
+}
+
+strong {
+  font-family: var(--mat-sys-brand-family, system-ui, sans-serif);
+  font-size: 0.9375rem;
+}
+
+p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}

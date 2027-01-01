@@ -1,0 +1,13 @@
+@if (block().type === 'ol') {
+  <ol>
+    @for (item of block().items; track $index) {
+      <li>{{ item }}</li>
+    }
+  </ol>
+} @else {
+  <ul>
+    @for (item of block().items; track $index) {
+      <li>{{ item }}</li>
+    }
+  </ul>
+}

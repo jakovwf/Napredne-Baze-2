@@ -1,0 +1,20 @@
+<div class="scroll" tabindex="0" role="region" aria-label="Tabela">
+  <table>
+    <thead>
+      <tr>
+        @for (cell of block().header; track $index) {
+          <th scope="col">{{ cell }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of block().rows; track $index) {
+        <tr>
+          @for (cell of row; track $index) {
+            <td>{{ cell }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

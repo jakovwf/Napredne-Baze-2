@@ -1,0 +1,19 @@
+<app-image-block [block]="preview()" />
+@if (progress() !== null) {
+  <div class="progress" role="status">
+    <mat-progress-bar [value]="progress()" aria-label="Otpremanje slike" />
+    Otpremanje: {{ progress() }}%
+  </div>
+}
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+<input #field type="file" hidden [accept]="accept" (change)="select(field)" />
+<button mat-stroked-button type="button" [disabled]="progress() !== null" (click)="field.click()">
+  {{ fileId() === null ? 'Izaberi sliku' : 'Zameni sliku' }}
+</button>
+@if (fileId() !== null) {
+  <button mat-button type="button" [disabled]="progress() !== null" (click)="remove()">
+    Ukloni sliku
+  </button>
+}

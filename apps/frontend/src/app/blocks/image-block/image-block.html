@@ -1,0 +1,12 @@
+<figure>
+  @if (fileId() === null) {
+    <div class="placeholder">Slika nije izabrana</div>
+  } @else if (failed()) {
+    <div class="placeholder">Slika nije dostupna</div>
+  } @else {
+    <img [src]="'/api/media/' + fileId()" [alt]="block().alt" (error)="failed.set(true)" />
+  }
+  @if (block().caption) {
+    <figcaption>{{ block().caption }}</figcaption>
+  }
+</figure>

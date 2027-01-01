@@ -1,0 +1,157 @@
+@let b = block();
+<section [attr.aria-label]="label()" [class.invalid]="errors().length > 0">
+  <header>
+    <strong>{{ label() }}</strong>
+    <button
+      mat-button
+      type="button"
+      aria-label="Pomeri blok gore"
+      [disabled]="first()"
+      (click)="move(-1, $event)"
+    >
+      ↑
+    </button>
+    <button
+      mat-button
+      type="button"
+      aria-label="Pomeri blok dole"
+      [disabled]="last()"
+      (click)="move(1, $event)"
+    >
+      ↓
+    </button>
+    <button mat-button type="button" aria-label="Obriši blok" (click)="removed.emit()">
+      Obriši
+    </button>
+  </header>
+
+  @if (b.type === 'h1' || b.type === 'h2' || b.type === 'h3') {
+    <mat-form-field appearance="outline">
+      <mat-label>Tekst naslova</mat-label>
+      <input
+        #text
+        matInput
+        [value]="b.text"
+        [maxLength]="limits.heading.max"
+        (input)="patch({ text: text.value })"
+      />
+    </mat-form-field>
+  } @else if (b.type === 'p') {
+    <mat-form-field appearance="outline">
+      <mat-label>Tekst</mat-label>
+      <textarea
+        #text
+        matInput
+        cdkTextareaAutosize
+        cdkAutosizeMinRows="3"
+        [value]="b.text"
+        [maxLength]="limits.paragraph.max"
+        (input)="patch({ text: text.value })"
+      ></textarea>
+    </mat-form-field>
+  } @else if (b.type === 'ul' || b.type === 'ol') {
+    <app-list-form [items]="b.items" (changed)="updateItems($event)" />
+  } @else if (b.type === 'quote') {
+    <mat-form-field appearance="outline">
+      <mat-label>Citat</mat-label>
+      <textarea
+        #text
+        matInput
+        cdkTextareaAutosize
+        cdkAutosizeMinRows="2"
+        [value]="b.text"
+        [maxLength]="limits.quote.max"
+        (input)="patch({ text: text.value })"
+      ></textarea>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Autor citata (neobavezno)</mat-label>
+      <input
+        #cite
+        matInput
+        [value]="b.cite ?? ''"
+        [maxLength]="limits.quote.citeMax"
+        (input)="patch({ cite: cite.value || undefined })"
+      />
+    </mat-form-field>
+  } @else if (b.type === 'code') {
+    <mat-form-field appearance="outline">
+      <mat-label>Jezik (neobavezno)</mat-label>
+      <input
+        #lang
+        matInput
+        autocapitalize="off"
+        [value]="b.lang"
+        [maxLength]="limits.code.langMax"
+        (input)="patch({ lang: lang.value })"
+      />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Kod</mat-label>
+      <textarea
+        #code
+        matInput
+        cdkTextareaAutosize
+        cdkAutosizeMinRows="4"
+        class="code"
+        wrap="off"
+        spellcheck="false"
+        autocapitalize="off"
+        [value]="b.code"
+        [maxLength]="limits.code.max"
+        (input)="patch({ code: code.value })"
+      ></textarea>
+    </mat-form-field>
+  } @else if (b.type === 'table') {
+    <app-table-form [table]="b" (changed)="updateTable($event)" />
+  } @else if (b.type === 'image') {
+    <app-image-upload [fileId]="b.fileId" [alt]="b.alt" (changed)="patch({ fileId: $event })" />
+    <mat-form-field appearance="outline">
+      <mat-label>Alternativni tekst</mat-label>
+      <input
+        #alt
+        matInput
+        [value]="b.alt"
+        [maxLength]="limits.image.altMax"
+        (input)="patch({ alt: alt.value })"
+      />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Opis ispod slike (neobavezno)</mat-label>
+      <input
+        #caption
+        matInput
+        [value]="b.caption ?? ''"
+        [maxLength]="limits.image.captionMax"
+        (input)="patch({ caption: caption.value || undefined })"
+      />
+    </mat-form-field>
+  } @else if (b.type === 'callout') {
+    <mat-form-field appearance="outline">
+      <mat-label>Vrsta</mat-label>
+      <mat-select [value]="b.variant" (valueChange)="patch({ variant: $event })">
+        @for (variant of variants; track variant.value) {
+          <mat-option [value]="variant.value">{{ variant.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Tekst napomene</mat-label>
+      <textarea
+        #text
+        matInput
+        cdkTextareaAutosize
+        cdkAutosizeMinRows="2"
+        [value]="b.text"
+        [maxLength]="limits.callout.max"
+        (input)="patch({ text: text.value })"
+      ></textarea>
+    </mat-form-field>
+  } @else {
+    <hr />
+  }
+
+  @for (message of errors(); track message) {
+    <p class="error">{{ message }}</p>
+  }
+</section>

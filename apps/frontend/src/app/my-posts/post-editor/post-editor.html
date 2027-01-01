@@ -1,0 +1,175 @@
+<a routerLink="/moji-blogovi">Nazad na moje blogove</a>
+
+@if (store.post(); as post) {
+  @let content = store.content();
+  @if (post.status === 'removed') {
+    <div class="notice" role="note">
+      <strong>Blog je uklonjen i ne može da se menja.</strong>
+      <p>Razlog: {{ post.removedReason }}</p>
+    </div>
+    <app-post-view [post]="post" />
+  } @else {
+    <nav mat-tab-nav-bar [tabPanel]="panel" mat-stretch-tabs="false">
+      <button mat-tab-link type="button" [active]="tab() === 'edit'" (click)="tab.set('edit')">
+        Izmena
+      </button>
+      <button
+        mat-tab-link
+        type="button"
+        [active]="tab() === 'preview'"
+        (click)="tab.set('preview')"
+      >
+        Pregled
+      </button>
+    </nav>
+    <mat-tab-nav-panel #panel>
+      @if (tab() === 'preview') {
+        <app-post-view [post]="content" />
+      }
+      <!-- obrasci ostaju u dom-u i tokom pregleda, da se otpremanje slike ne prekine -->
+      <div [hidden]="tab() !== 'edit'">
+        <h1>Izmena bloga</h1>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Naslov</mat-label>
+          <input
+            #title
+            matInput
+            autocomplete="off"
+            [value]="content.title"
+            [maxLength]="limits.title.max"
+            (input)="store.update({ title: title.value })"
+          />
+        </mat-form-field>
+        @if (store.fieldErrors().title; as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+
+        <mat-form-field appearance="outline">
+          <mat-label>Izvod (neobavezno)</mat-label>
+          <textarea
+            #excerpt
+            matInput
+            cdkTextareaAutosize
+            cdkAutosizeMinRows="2"
+            [value]="content.excerpt"
+            [maxLength]="limits.excerpt.max"
+            (input)="store.update({ excerpt: excerpt.value })"
+          ></textarea>
+        </mat-form-field>
+
+        <app-tags-form [tags]="content.tags" (changed)="store.updateTags($event)" />
+
+        <h2>Naslovna slika (neobavezno)</h2>
+        <app-image-upload
+          [fileId]="content.coverImageId"
+          (changed)="store.update({ coverImageId: $event })"
+        />
+
+        <h2>Sadržaj</h2>
+        @for (block of content.blocks; track block.id) {
+          <app-block-form
+            [block]="block"
+            [first]="$first"
+            [last]="$last"
+            [errors]="store.blockErrors().get(block.id) ?? []"
+            (changed)="store.updateBlock(block.id, $event)"
+            (moved)="store.moveBlock($index, $event)"
+            (removed)="store.removeBlock(block.id)"
+          />
+        } @empty {
+          <p class="empty">Blog još nema nijedan blok.</p>
+        }
+        @if (store.fieldErrors().blocks; as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+
+        <button
+          mat-stroked-button
+          type="button"
+          [matMenuTriggerFor]="types"
+          [disabled]="content.blocks.length >= limits.blocks.maxCount"
+        >
+          Dodaj blok
+        </button>
+        <mat-menu #types="matMenu">
+          @for (type of blockTypes; track type) {
+            <button mat-menu-item type="button" (click)="store.addBlock(type)">
+              {{ blockLabels[type] }}
+            </button>
+          }
+        </mat-menu>
+      </div>
+    </mat-tab-nav-panel>
+
+    <footer>
+      @if (store.conflict(); as message) {
+        <div class="conflict" role="alert">
+          <p>{{ message }}.{{ store.dirty() ? ' Vaše izmene nisu sačuvane.' : '' }}</p>
+          <button mat-stroked-button type="button" (click)="reload()">Učitaj ponovo</button>
+        </div>
+      }
+      @for (message of store.serverErrors().general; track message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      @if (store.conflict() === null && store.notice(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      <div class="bar">
+        <span role="status">
+          {{ statusLabels[post.status] }} ·
+          @if (store.saving()) {
+            čuvanje…
+          } @else if (store.uploading()) {
+            otpremanje slike…
+          } @else if (store.dirty()) {
+            <strong>nesačuvane izmene</strong>
+          } @else {
+            sačuvano
+          }
+        </span>
+        <div class="actions">
+          @if (post.status === 'published') {
+            <button mat-button type="button" [disabled]="store.blocked()" (click)="unpublish()">
+              Povuci u nacrt
+            </button>
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="!store.dirty() || store.blocked()"
+              (click)="save()"
+            >
+              Sačuvaj i objavi izmene
+            </button>
+          } @else {
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="!store.dirty() || store.blocked()"
+              (click)="save()"
+            >
+              Sačuvaj
+            </button>
+            @if (post.status === 'draft') {
+              <button
+                mat-flat-button
+                type="button"
+                [disabled]="store.blocked()"
+                (click)="publish()"
+              >
+                Objavi
+              </button>
+            }
+          }
+        </div>
+      </div>
+    </footer>
+  }
+} @else if (store.loading()) {
+  <p>Učitavanje…</p>
+} @else {
+  @for (message of store.serverErrors().general; track message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  <button mat-stroked-button type="button" (click)="reload()">Pokušaj ponovo</button>
+}
