@@ -1,8 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { PostStatus } from '@blog/shared';
-import { ClientSession, Collection, ObjectId } from 'mongodb';
+import { ClientSession, Collection, Filter, ObjectId } from 'mongodb';
 import { MongoService } from '../mongo/mongo.service';
 import { PostChanges, PostDoc, PostRevisionDoc, PostSummaryDoc } from './post';
+import {
+  PostCursor,
+  PUBLIC_CARD_PROJECTION,
+  PUBLIC_POST_PROJECTION,
+  PublicCardDoc,
+  PublicPostDoc,
+  TagCount,
+} from './public-post';
 
 @Injectable()
 export class PostsRepositoryService {
@@ -19,6 +27,50 @@ export class PostsRepositoryService {
       .find(status ? { authorId, status } : { authorId })
       .project<PostSummaryDoc>({ blocks: 0, plainText: 0 })
       .sort({ updatedAt: -1 })
+      .toArray();
+  }
+
+  listPublished(
+    { tag, authorId }: { tag?: string; authorId?: ObjectId },
+    before: PostCursor | null,
+    limit: number,
+  ): Promise<PublicCardDoc[]> {
+    const filter: Filter<PostDoc> = { status: 'published' };
+    if (tag !== undefined) filter.tags = tag;
+    if (authorId !== undefined) filter.authorId = authorId;
+    if (before) {
+      // $lte daje granicu za indeks, a $or razdvaja blogove objavljene u istom trenutku
+      filter.publishedAt = { $lte: before.publishedAt };
+      filter.$or = [{ publishedAt: { $lt: before.publishedAt } }, { _id: { $lt: before._id } }];
+    }
+    return this.posts
+      .find(filter)
+      .project<PublicCardDoc>(PUBLIC_CARD_PROJECTION)
+      .sort({ publishedAt: -1, _id: -1 })
+      .limit(limit)
+      .toArray();
+  }
+
+  findPublishedBySlug(slug: string): Promise<PublicPostDoc | null> {
+    return this.posts.findOne<PublicPostDoc>(
+      { slug, status: 'published' },
+      { projection: PUBLIC_POST_PROJECTION },
+    );
+  }
+
+  async incrementViews(_id: ObjectId): Promise<void> {
+    await this.posts.updateOne({ _id, status: 'published' }, { $inc: { views: 1 } });
+  }
+
+  countPublishedTags(): Promise<TagCount[]> {
+    return this.posts
+      .aggregate<TagCount>([
+        { $match: { status: 'published' } },
+        { $unwind: '$tags' },
+        { $group: { _id: '$tags', count: { $sum: 1 } } },
+        { $sort: { count: -1, _id: 1 } },
+        { $project: { _id: 0, tag: '$_id', count: 1 } },
+      ])
       .toArray();
   }
 
