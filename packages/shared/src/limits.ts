@@ -12,7 +12,7 @@ export const LIMITS = {
   quote: { max: 1000, citeMax: 100 },
   code: { langMax: 30, max: 20000 },
   table: { minColumns: 1, maxColumns: 10, maxRows: 100, maxCellLength: 300 },
-  image: { altMax: 200, captionMax: 200 },
+  image: { altMax: 200, captionMax: 200, maxBytes: 5 * 1024 * 1024 },
   callout: { max: 1000 },
   removedReason: { min: 1, max: 300 },
   comment: { min: 1, max: 1000 },

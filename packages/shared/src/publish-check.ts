@@ -1,7 +1,8 @@
 import { Block } from './blocks';
 
 export type PublishError =
-  { blockId: string; message: string } | { field: 'title' | 'blocks'; message: string };
+  | { blockId: string; message: string }
+  | { field: 'title' | 'blocks' | 'coverImageId'; message: string };
 
 const isBlank = (text: string): boolean => text.trim() === '';
 

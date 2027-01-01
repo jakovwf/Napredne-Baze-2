@@ -4,8 +4,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { AuthUser, Block, PostStatus, checkForPublish } from '@blog/shared';
+import { AuthUser, Block, PostStatus, PublishError, checkForPublish } from '@blog/shared';
 import { MongoServerError, ObjectId } from 'mongodb';
+import { MediaService } from '../media/media.service';
 import { deriveFields } from './derived-fields';
 import { CreatePostDto, PostContentDto, UpdatePostDto } from './dto/post.dto';
 import { BlockDoc, PostDoc, PostSummaryDoc } from './post';
@@ -55,7 +56,10 @@ function assertBlocksConsistent(blocks: readonly Block[]): void {
 }
 
 function assertPublishable(post: { title: string; blocks: readonly Block[] }): void {
-  const errors = checkForPublish(post);
+  assertNoErrors(checkForPublish(post));
+}
+
+function assertNoErrors(errors: PublishError[]): void {
   if (errors.length === 0) return;
   throw new BadRequestException({
     statusCode: 400,
@@ -93,7 +97,10 @@ function toDetails({ _id, ...post }: PostDoc) {
 
 @Injectable()
 export class PostsService {
-  constructor(private readonly posts: PostsRepositoryService) {}
+  constructor(
+    private readonly posts: PostsRepositoryService,
+    private readonly media: MediaService,
+  ) {}
 
   async listMine(user: AuthUser, status?: PostStatus) {
     return (await this.posts.listByAuthor(new ObjectId(user.id), status)).map(toSummary);
@@ -105,6 +112,7 @@ export class PostsService {
 
   async create(user: AuthUser, dto: CreatePostDto) {
     assertBlocksConsistent(dto.blocks);
+    await this.assertImagesExist(dto);
     const now = new Date();
     const post: Omit<PostDoc, 'slug'> = {
       _id: new ObjectId(),
@@ -134,6 +142,7 @@ export class PostsService {
     if (post.status === 'removed') throw new ConflictException('Uklonjen blog ne može da se menja');
     if (post.version !== dto.version) throw this.versionConflict();
     if (post.status !== 'draft') assertPublishable(dto);
+    await this.assertImagesExist(dto);
 
     const content = { ...toContent(dto), updatedAt: new Date() };
     const save = async (slug: string) => {
@@ -184,6 +193,26 @@ export class PostsService {
     const post = await this.posts.findByAuthor(id, new ObjectId(user.id));
     if (!post) throw this.notFound();
     return post;
+  }
+
+  private async assertImagesExist({ coverImageId, blocks }: PostContentDto): Promise<void> {
+    const images = blocks.flatMap((block) =>
+      block.type === 'image' && block.fileId !== null
+        ? [{ id: block.id, fileId: block.fileId }]
+        : [],
+    );
+    const fileIds = images.map((image) => image.fileId);
+    if (coverImageId !== null) fileIds.push(coverImageId);
+    const existing = await this.media.findExistingIds(fileIds);
+    const isMissing = (id: string) => !existing.has(id.toLowerCase());
+
+    const errors: PublishError[] = images
+      .filter((image) => isMissing(image.fileId))
+      .map((image) => ({ blockId: image.id, message: 'Slika ne postoji' }));
+    if (coverImageId !== null && isMissing(coverImageId)) {
+      errors.push({ field: 'coverImageId', message: 'Naslovna slika ne postoji' });
+    }
+    assertNoErrors(errors);
   }
 
   private notFound(): NotFoundException {

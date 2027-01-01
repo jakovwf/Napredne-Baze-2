@@ -1,9 +1,14 @@
 import { Block } from '@blog/shared';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { Db, ObjectId } from 'mongodb';
+import { Db, GridFSBucket, ObjectId } from 'mongodb';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import request from 'supertest';
 import { MongoService } from '../src/mongo/mongo.service';
 import { createApp } from './support/create-app';
+import { PNG_HEADER } from './support/images';
+
+const imageId = new ObjectId();
 
 const paragraph: Block = { id: 'b1', type: 'p', text: 'Tekst' };
 
@@ -18,7 +23,7 @@ const allBlocks: Block[] = [
   { id: 'b8', type: 'quote', text: 'Citat', cite: 'Autor' },
   { id: 'b9', type: 'code', lang: 'ts', code: 'const a = 1;' },
   { id: 'b10', type: 'table', header: ['A', 'B'], rows: [['1', '2']] },
-  { id: 'b11', type: 'image', fileId: new ObjectId().toHexString(), alt: 'slika', caption: 'opis' },
+  { id: 'b11', type: 'image', fileId: imageId.toHexString(), alt: 'slika', caption: 'opis' },
   { id: 'b12', type: 'image', fileId: null, alt: '' },
   { id: 'b13', type: 'callout', variant: 'tip', text: '❤️'.repeat(500) },
   { id: 'b14', type: 'divider' },
@@ -64,6 +69,11 @@ describe('moji blogovi', () => {
   beforeAll(async () => {
     app = await createApp();
     db = app.get(MongoService).db;
+    const upload = new GridFSBucket(db, { bucketName: 'media' });
+    await pipeline(
+      Readable.from([PNG_HEADER]),
+      upload.openUploadStreamWithId(imageId, 'slika.png'),
+    );
     author = await register('autor_blogova');
     other = await register('drugi_korisnik');
   });
@@ -113,6 +123,26 @@ describe('moji blogovi', () => {
     ],
   ])('odbija blok: %s', async (_, blocks) => {
     await author.post('/api/my/posts').send({ title: 'Neispravan', blocks }).expect(400);
+  });
+
+  it('nepostojeća slika u bloku ili na naslovnoj daje 400', async () => {
+    const missing = new ObjectId().toHexString();
+    const image = (id: string, fileId: string) => ({ id, type: 'image', fileId, alt: '' });
+    const fields = {
+      blocks: [image('b1', imageId.toHexString()), image('b2', missing)],
+      coverImageId: missing,
+    };
+    const errors = [
+      { blockId: 'b2', message: expect.any(String) },
+      { field: 'coverImageId', message: expect.any(String) },
+    ];
+
+    const created = await author.post('/api/my/posts').send({ title: 'Bez slike', ...fields });
+    expect(created).toMatchObject({ status: 400, body: { errors } });
+
+    const { id } = await create({ title: 'Ima sliku', coverImageId: imageId.toHexString() });
+    const updated = await author.put(`/api/my/posts/${id}`).send(content(fields));
+    expect(updated).toMatchObject({ status: 400, body: { errors } });
   });
 
   it('lista vraća samo moje blogove, bez sadržaja, i filtrira po statusu', async () => {
@@ -175,7 +205,7 @@ describe('moji blogovi', () => {
   it('izmena objavljenog bloga snima prethodno stanje, a izmena nacrta ne', async () => {
     const { id } = await create({ title: 'Nacrt', blocks: [paragraph] });
     const url = `/api/my/posts/${id}`;
-    const fileId = new ObjectId().toHexString();
+    const fileId = imageId.toHexString();
     const old = {
       title: 'Staro stanje',
       excerpt: 'Stari izvod',
