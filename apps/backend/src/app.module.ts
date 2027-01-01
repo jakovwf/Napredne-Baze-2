@@ -4,6 +4,7 @@ import { validateEnv } from './config/env';
 import { AuthModule } from './auth/auth.module';
 import { HealthModule } from './health/health.module';
 import { MongoModule } from './mongo/mongo.module';
+import { PostsModule } from './posts/posts.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { MongoModule } from './mongo/mongo.module';
     MongoModule,
     HealthModule,
     AuthModule,
+    PostsModule,
   ],
 })
 export class AppModule {}

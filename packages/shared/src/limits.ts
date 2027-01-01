@@ -5,7 +5,7 @@ export const LIMITS = {
   excerpt: { max: 300 },
   slug: { max: 80 },
   tags: { maxCount: 10, maxLength: 30, pattern: /^[a-z0-9-]+$/ },
-  blocks: { maxCount: 200 },
+  blocks: { maxCount: 200, idMaxLength: 64 },
   heading: { max: 200 },
   paragraph: { max: 5000 },
   list: { maxItems: 50, maxItemLength: 500 },
