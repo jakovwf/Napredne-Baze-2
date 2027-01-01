@@ -11,8 +11,15 @@ export interface PublicPostCard {
   readingMinutes: number;
 }
 
+export interface ReactionState {
+  reactions: Record<string, number>;
+  myReactions: string[];
+}
+
 export interface PublicPost extends PublicPostCard {
   blocks: Block[];
+  reactions: ReactionState['reactions'];
+  myReactions?: string[];
 }
 
 export interface PublicPostsPage {

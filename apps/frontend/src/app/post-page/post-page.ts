@@ -11,11 +11,19 @@ import { PostView } from '../blocks/post-view/post-view';
 import { errorMessages } from '../core/error-messages';
 import { PublicPost } from '../public-posts/public-post';
 import { PublicPostsApi } from '../public-posts/public-posts-api';
+import { PostReactions } from './post-reactions/post-reactions';
 import { RelatedPosts } from './related-posts/related-posts';
 
 @Component({
   selector: 'app-post-page',
-  imports: [MatButtonModule, MatProgressBarModule, PostView, RelatedPosts, RouterLink],
+  imports: [
+    MatButtonModule,
+    MatProgressBarModule,
+    PostReactions,
+    PostView,
+    RelatedPosts,
+    RouterLink,
+  ],
   templateUrl: './post-page.html',
   styleUrl: './post-page.css',
 })

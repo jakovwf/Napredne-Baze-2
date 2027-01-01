@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -6,6 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { LIMITS } from '@blog/shared';
 import { AuthStore } from '../auth.store';
+import { safeReturnUrl } from '../return-url';
 
 @Component({
   selector: 'app-register',
@@ -14,6 +15,8 @@ import { AuthStore } from '../auth.store';
   styleUrl: './register.css',
 })
 export class Register {
+  readonly returnUrl = input('/', { transform: safeReturnUrl });
+
   protected readonly store = inject(AuthStore);
   private readonly router = inject(Router);
 
@@ -60,7 +63,7 @@ export class Register {
     }
     const { username, password } = this.form.getRawValue();
     if (await this.store.register(username, password)) {
-      await this.router.navigateByUrl('/');
+      await this.router.navigateByUrl(this.returnUrl(), { replaceUrl: true });
     }
   }
 }

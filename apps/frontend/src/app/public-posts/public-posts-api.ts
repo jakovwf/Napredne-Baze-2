@@ -1,7 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { PublicPost, PublicPostCard, PublicPostsPage, SearchResult, TagCount } from './public-post';
+import {
+  PublicPost,
+  PublicPostCard,
+  PublicPostsPage,
+  ReactionState,
+  SearchResult,
+  TagCount,
+} from './public-post';
 
 export const SEARCH_PAGE_SIZE = 10;
 
@@ -29,6 +36,11 @@ export class PublicPostsApi {
 
   related(slug: string): Observable<PublicPostCard[]> {
     return this.http.get<PublicPostCard[]>(`/api/posts/${encodeURIComponent(slug)}/related`);
+  }
+
+  react(slug: string, emoji: string, add: boolean): Observable<ReactionState> {
+    const url = `/api/posts/${encodeURIComponent(slug)}/reactions/${encodeURIComponent(emoji)}`;
+    return add ? this.http.put<ReactionState>(url, null) : this.http.delete<ReactionState>(url);
   }
 
   tags(): Observable<TagCount[]> {

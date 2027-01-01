@@ -8,6 +8,7 @@
     <article>
       <app-post-view [post]="post" [meta]="post" />
     </article>
+    <app-post-reactions [post]="post" />
     <app-related-posts [slug]="post.slug" [listParams]="listParams" />
   } @else if (errors().length > 0) {
     <div role="alert">

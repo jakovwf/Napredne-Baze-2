@@ -53,6 +53,9 @@ export const AuthStore = signalStore(
           patchState(store, { user: null, errors: [] });
         }
       },
+      expireSession(): void {
+        patchState(store, { user: null });
+      },
       clearErrors(): void {
         patchState(store, { errors: [] });
       },
