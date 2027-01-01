@@ -15,6 +15,7 @@ export const LIMITS = {
   image: { altMax: 200, captionMax: 200, maxBytes: 5 * 1024 * 1024 },
   callout: { max: 1000 },
   removedReason: { min: 1, max: 300 },
+  search: { max: 100 },
   comment: { min: 1, max: 1000 },
   reactions: { maxDistinctEmojis: 20 },
 } as const;

@@ -20,6 +20,11 @@ export interface PublicPostsPage {
   nextCursor: string | null;
 }
 
+export interface SearchResult {
+  posts: PublicPostCard[];
+  total: number;
+}
+
 export interface TagCount {
   tag: string;
   count: number;

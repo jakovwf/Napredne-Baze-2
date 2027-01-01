@@ -51,6 +51,37 @@ export class PostsRepositoryService {
       .toArray();
   }
 
+  async searchPublished(
+    text: string,
+    skip: number,
+    limit: number,
+  ): Promise<{ posts: PublicCardDoc[]; total: number }> {
+    const filter: Filter<PostDoc> = { status: 'published', $text: { $search: text } };
+    const [posts, total] = await Promise.all([
+      this.posts
+        .find(filter)
+        .project<PublicCardDoc>(PUBLIC_CARD_PROJECTION)
+        .sort({ score: { $meta: 'textScore' }, _id: -1 })
+        .skip(skip)
+        .limit(limit)
+        .toArray(),
+      this.posts.countDocuments(filter),
+    ]);
+    return { posts, total };
+  }
+
+  listRelated(_id: ObjectId, tags: string[], limit: number): Promise<PublicCardDoc[]> {
+    return this.posts
+      .aggregate<PublicCardDoc>([
+        { $match: { status: 'published', tags: { $in: tags }, _id: { $ne: _id } } },
+        { $addFields: { sharedTags: { $size: { $setIntersection: ['$tags', tags] } } } },
+        { $sort: { sharedTags: -1, publishedAt: -1, _id: -1 } },
+        { $limit: limit },
+        { $project: PUBLIC_CARD_PROJECTION },
+      ])
+      .toArray();
+  }
+
   findPublishedBySlug(slug: string): Promise<PublicPostDoc | null> {
     return this.posts.findOne<PublicPostDoc>(
       { slug, status: 'published' },

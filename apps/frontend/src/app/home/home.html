@@ -1,6 +1,23 @@
-<h1>{{ tag() === null ? 'Blogovi' : 'Blogovi sa tagom „' + tag() + '“' }}</h1>
+@if (q() !== null) {
+  <h1>Rezultati pretrage</h1>
+} @else {
+  <h1>{{ tag() === null ? 'Blogovi' : 'Blogovi sa tagom „' + tag() + '“' }}</h1>
+}
 
-@if (store.tags().length > 0) {
+<app-search-form [query]="q()" />
+
+@if (q() !== null) {
+  <p class="search-info">
+    <span role="status">
+      @if (!store.loading() && store.errors().length === 0) {
+        Pronađeno blogova za „{{ q() }}“: {{ store.total() }}
+      } @else {
+        Upit: „{{ q() }}“
+      }
+    </span>
+    <a mat-button routerLink="/">Poništi pretragu</a>
+  </p>
+} @else if (store.tags().length > 0) {
   <nav aria-label="Filter po tagu">
     <a class="tag" routerLink="/" [attr.aria-current]="tag() === null ? 'true' : null">Svi</a>
     @for (item of visibleTags(); track item.tag) {
@@ -21,7 +38,7 @@
 }
 
 @for (post of store.posts(); track post.slug) {
-  <app-post-card [post]="post" [filter]="tag()" />
+  <app-post-card [post]="post" [listParams]="listParams()" />
 }
 
 <div class="progress">
@@ -36,10 +53,22 @@
       <p class="error">{{ message }}</p>
     }
     <button mat-stroked-button type="button" (click)="store.loadMore()">Pokušaj ponovo</button>
-    @if (tag() !== null) {
+    @if (activeTag() !== null) {
       <a mat-button routerLink="/">Prikaži sve blogove</a>
     }
   </div>
+} @else if (pages() > 1) {
+  <nav class="pages" aria-label="Strane rezultata">
+    @if (page() > 1) {
+      <a mat-stroked-button routerLink="/" [queryParams]="{ q: q(), page: previousPage() }"
+        >Prethodna</a
+      >
+    }
+    <span>Strana {{ page() }} od {{ pages() }}</span>
+    @if (page() < pages()) {
+      <a mat-stroked-button routerLink="/" [queryParams]="{ q: q(), page: page() + 1 }">Sledeća</a>
+    }
+  </nav>
 } @else if (store.nextCursor() !== null) {
   <div class="state">
     <button
@@ -53,7 +82,9 @@
   </div>
 } @else if (store.posts().length === 0 && !store.loading()) {
   <div class="state">
-    @if (tag() === null) {
+    @if (q() !== null) {
+      <p>Nema blogova za ovaj upit. Pretraga traži cele reči.</p>
+    } @else if (tag() === null) {
       <p>Još nema objavljenih blogova.</p>
     } @else {
       <p>Nema objavljenih blogova sa ovim tagom.</p>

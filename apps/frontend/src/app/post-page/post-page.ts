@@ -4,17 +4,18 @@ import { Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { Params, RouterLink } from '@angular/router';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, pipe, switchMap, tap } from 'rxjs';
 import { PostView } from '../blocks/post-view/post-view';
 import { errorMessages } from '../core/error-messages';
 import { PublicPost } from '../public-posts/public-post';
 import { PublicPostsApi } from '../public-posts/public-posts-api';
+import { RelatedPosts } from './related-posts/related-posts';
 
 @Component({
   selector: 'app-post-page',
-  imports: [MatButtonModule, MatProgressBarModule, PostView, RouterLink],
+  imports: [MatButtonModule, MatProgressBarModule, PostView, RelatedPosts, RouterLink],
   templateUrl: './post-page.html',
   styleUrl: './post-page.css',
 })
@@ -27,9 +28,9 @@ export class PostPage {
   protected readonly post = signal<PublicPost | null>(null);
   protected readonly notFound = signal(false);
   protected readonly errors = signal<string[]>([]);
-  // filter liste sa koje je blog otvoren
-  protected readonly listTag =
-    (inject(Location).getState() as { tag?: string | null } | null)?.tag ?? null;
+  // filter ili pretraga sa koje je blog otvoren
+  protected readonly listParams =
+    (inject(Location).getState() as { listParams?: Params } | null)?.listParams ?? {};
 
   protected readonly load = rxMethod<string>(
     pipe(

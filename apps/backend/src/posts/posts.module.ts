@@ -9,10 +9,11 @@ import { PostsService } from './posts.service';
 import { PublicPostsController } from './public-posts.controller';
 import { TagsController } from './tags.controller';
 import { PublicPostsService } from './public-posts.service';
+import { SearchController } from './search.controller';
 
 @Module({
   imports: [AuthModule, MediaModule, ReactionsModule, UsersModule],
-  controllers: [MyPostsController, PublicPostsController, TagsController],
+  controllers: [MyPostsController, PublicPostsController, TagsController, SearchController],
   providers: [PostsService, PostsRepositoryService, PublicPostsService],
 })
 export class PostsModule {}
