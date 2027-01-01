@@ -1,0 +1,17 @@
+<div class="grid" role="group" aria-label="Česti emoji-ji">
+  @for (emoji of emojis; track emoji) {
+    <button type="button" [attr.aria-label]="'Dodaj ' + emoji" (click)="picked.emit(emoji)">
+      {{ emoji }}
+    </button>
+  }
+</div>
+<form (submit)="submit($event, field.value)">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Nalepite emoji</mat-label>
+    <input #field matInput autocomplete="off" (input)="invalid.set(false)" />
+  </mat-form-field>
+  <button mat-stroked-button type="submit">Dodaj</button>
+</form>
+@if (invalid()) {
+  <p class="error" role="alert">Unesite tačno jedan emoji</p>
+}

@@ -1,0 +1,35 @@
+<div class="row" role="group" aria-label="Reakcije">
+  @for (item of reactions(); track item.emoji) {
+    <button
+      type="button"
+      [class.mine]="item.mine"
+      [class.pending]="pending().includes(item.emoji)"
+      [attr.aria-pressed]="item.mine"
+      [attr.aria-label]="item.emoji + ', broj reakcija: ' + item.count"
+      (click)="toggle(item.emoji, item.mine)"
+    >
+      <span class="emoji">{{ item.emoji }}</span> {{ item.count }}
+    </button>
+  }
+  <button
+    #opener
+    type="button"
+    aria-label="Dodaj reakciju"
+    [attr.aria-expanded]="pickerOpen()"
+    (click)="togglePicker()"
+  >
+    +
+  </button>
+</div>
+@if (pickerOpen()) {
+  <app-emoji-picker (picked)="pick($event, opener)" (keydown.escape)="close(opener)" />
+}
+@if (sessionExpired()) {
+  <p class="error" role="alert">
+    Sesija je istekla.
+    <a routerLink="/prijava" [queryParams]="loginParams">Prijavite se ponovo</a>
+  </p>
+}
+@for (message of errors(); track message) {
+  <p class="error" role="alert">{{ message }}</p>
+}

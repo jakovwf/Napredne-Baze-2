@@ -20,5 +20,7 @@
     }
     <button mat-flat-button type="submit" [disabled]="store.busy()">Registracija</button>
   </form>
-  <p class="alt">Već imate nalog? <a routerLink="/prijava">Prijavite se</a></p>
+  <p class="alt">
+    Već imate nalog? <a routerLink="/prijava" queryParamsHandling="preserve">Prijavite se</a>
+  </p>
 </section>

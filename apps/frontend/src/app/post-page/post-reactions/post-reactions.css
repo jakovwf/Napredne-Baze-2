@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  margin-top: 32px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button {
+  min-width: 48px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 18px;
+  background: var(--mat-sys-surface-container);
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--mat-sys-outline);
+}
+
+.mine {
+  border-color: var(--mat-sys-primary);
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  font-weight: 700;
+}
+
+.pending {
+  opacity: 0.6;
+}
+
+.emoji {
+  font-size: 1.125rem;
+}
+
+.error {
+  margin: 12px 0 0;
+  color: var(--mat-sys-error);
+}
