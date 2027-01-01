@@ -138,7 +138,11 @@ export class PostsService {
     const content = { ...toContent(dto), updatedAt: new Date() };
     const save = async (slug: string) => {
       const changes = { ...content, slug };
-      if (!(await this.posts.update(id, post.authorId, dto.version, changes))) {
+      const updated =
+        post.status === 'published'
+          ? await this.posts.updateWithRevision(post, changes)
+          : await this.posts.update(id, post.authorId, dto.version, changes);
+      if (!updated) {
         await this.findMine(user, id);
         throw this.versionConflict();
       }

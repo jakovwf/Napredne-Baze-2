@@ -52,6 +52,12 @@ describe('moji blogovi', () => {
   const publish = (id: string, version: number, agent = author) =>
     agent.post(`/api/my/posts/${id}/publish`).send({ version });
   const unpublish = (id: string, agent = author) => agent.post(`/api/my/posts/${id}/unpublish`);
+  const revisionsOf = (id: string) =>
+    db
+      .collection('post_revisions')
+      .find({ postId: new ObjectId(id) })
+      .sort({ version: 1 })
+      .toArray();
   const patchInDb = (id: string, fields: object) =>
     db.collection('posts').updateOne({ _id: new ObjectId(id) }, { $set: fields });
 
@@ -164,6 +170,80 @@ describe('moji blogovi', () => {
       .put(`/api/my/posts/${id}`)
       .send(content({ version: 2 }))
       .expect(200);
+  });
+
+  it('izmena objavljenog bloga snima prethodno stanje, a izmena nacrta ne', async () => {
+    const { id } = await create({ title: 'Nacrt', blocks: [paragraph] });
+    const url = `/api/my/posts/${id}`;
+    const fileId = new ObjectId().toHexString();
+    const old = {
+      title: 'Staro stanje',
+      excerpt: 'Stari izvod',
+      tags: ['staro'],
+      coverImageId: fileId,
+      blocks: [{ id: 'b1', type: 'image', fileId, alt: 'slika' }],
+    };
+    await author.put(url).send(content(old)).expect(200);
+    await publish(id, 2).expect(200);
+    expect(await revisionsOf(id)).toEqual([]);
+
+    await author
+      .put(url)
+      .send(content({ version: 3 }))
+      .expect(200);
+    await author
+      .put(url)
+      .send(content({ version: 4, title: 'Treće stanje' }))
+      .expect(200);
+
+    const [first, second, ...rest] = await revisionsOf(id);
+    expect(rest).toEqual([]);
+    expect(first).toEqual({
+      ...old,
+      _id: expect.any(ObjectId),
+      postId: new ObjectId(id),
+      version: 3,
+      savedAt: expect.any(Date),
+      coverImageId: new ObjectId(fileId),
+      blocks: [{ ...old.blocks[0], fileId: new ObjectId(fileId) }],
+      authorId: expect.any(ObjectId),
+    });
+    expect(second).toMatchObject({ version: 4, title: 'Izmenjen naslov' });
+  });
+
+  it('neuspela izmena objavljenog bloga ne ostavlja reviziju', async () => {
+    const { id } = await create({ title: 'Bez revizije', blocks: [paragraph] });
+    const put = (fields: object) => author.put(`/api/my/posts/${id}`).send(content(fields));
+    await publish(id, 1).expect(200);
+
+    await put({ version: 1 }).expect(409);
+    await put({ version: 2, blocks: [] }).expect(400);
+    expect(await revisionsOf(id)).toEqual([]);
+
+    const results = await Promise.all([put({ version: 2 }), put({ version: 2 })]);
+    expect(results.map((result) => result.status).sort()).toEqual([200, 409]);
+    expect(await revisionsOf(id)).toHaveLength(1);
+  });
+
+  it('ako revizija ne može da se upiše, ni blog se ne menja', async () => {
+    const { id } = await create({ title: 'Poništeno', blocks: [paragraph] });
+    await publish(id, 1).expect(200);
+    await db.collection('post_revisions').insertOne({
+      postId: new ObjectId(id),
+      version: 2,
+      savedAt: new Date(),
+      title: 'Zauzeta verzija',
+      tags: [],
+      blocks: [],
+      authorId: new ObjectId(),
+    });
+
+    await author
+      .put(`/api/my/posts/${id}`)
+      .send(content({ version: 2 }))
+      .expect(500);
+    const { body } = await author.get(`/api/my/posts/${id}`).expect(200);
+    expect(body).toMatchObject({ title: 'Poništeno', version: 2 });
   });
 
   it('objavljuje i povlači blog, a svaki drugi prelaz daje 409', async () => {

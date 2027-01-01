@@ -29,6 +29,15 @@ export interface PostDoc {
   commentCount: number;
 }
 
+export interface PostRevisionDoc extends Pick<
+  PostDoc,
+  'title' | 'excerpt' | 'tags' | 'coverImageId' | 'blocks' | 'authorId' | 'version'
+> {
+  _id: ObjectId;
+  postId: ObjectId;
+  savedAt: Date;
+}
+
 export type PostSummaryDoc = Omit<PostDoc, 'blocks' | 'plainText'>;
 export type PostChanges = Pick<
   PostDoc,

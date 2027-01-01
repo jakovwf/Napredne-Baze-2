@@ -1,15 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { PostStatus } from '@blog/shared';
-import { Collection, ObjectId } from 'mongodb';
+import { ClientSession, Collection, ObjectId } from 'mongodb';
 import { MongoService } from '../mongo/mongo.service';
-import { PostChanges, PostDoc, PostSummaryDoc } from './post';
+import { PostChanges, PostDoc, PostRevisionDoc, PostSummaryDoc } from './post';
 
 @Injectable()
 export class PostsRepositoryService {
   private readonly posts: Collection<PostDoc>;
+  private readonly revisions: Collection<PostRevisionDoc>;
 
   constructor(private readonly mongo: MongoService) {
     this.posts = mongo.db.collection<PostDoc>('posts');
+    this.revisions = mongo.db.collection<PostRevisionDoc>('post_revisions');
   }
 
   listByAuthor(authorId: ObjectId, status?: PostStatus): Promise<PostSummaryDoc[]> {
@@ -33,12 +35,39 @@ export class PostsRepositoryService {
     authorId: ObjectId,
     version: number,
     changes: PostChanges,
+    session?: ClientSession,
   ): Promise<boolean> {
     const { matchedCount } = await this.posts.updateOne(
       { _id, authorId, version, status: { $ne: 'removed' } },
       { $set: changes, $inc: { version: 1 } },
+      { session },
     );
     return matchedCount === 1;
+  }
+
+  updateWithRevision(previous: PostDoc, changes: PostChanges): Promise<boolean> {
+    const { _id, authorId, version, title, excerpt, tags, coverImageId, blocks } = previous;
+    return this.mongo.client.withSession((session) =>
+      session.withTransaction(async () => {
+        if (!(await this.update(_id, authorId, version, changes, session))) return false;
+        await this.revisions.insertOne(
+          {
+            _id: new ObjectId(),
+            postId: _id,
+            version,
+            savedAt: changes.updatedAt,
+            title,
+            excerpt,
+            tags,
+            coverImageId,
+            blocks,
+            authorId,
+          },
+          { session },
+        );
+        return true;
+      }),
+    );
   }
 
   async changeStatus(
