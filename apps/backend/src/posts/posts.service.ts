@@ -22,6 +22,10 @@ function toBlockDoc(block: Block): BlockDoc {
   return fields.type === 'image' ? { ...fields, fileId: toObjectId(fields.fileId) } : fields;
 }
 
+function fromBlockDoc(block: BlockDoc): Block {
+  return block.type === 'image' ? { ...block, fileId: block.fileId?.toHexString() ?? null } : block;
+}
+
 function toObjectId(id: string | null): ObjectId | null {
   return id === null ? null : new ObjectId(id);
 }
@@ -50,8 +54,8 @@ function assertBlocksConsistent(blocks: readonly Block[]): void {
   if (errors.length > 0) throw new BadRequestException(errors);
 }
 
-function assertPublishable(dto: PostContentDto): void {
-  const errors = checkForPublish(dto);
+function assertPublishable(post: { title: string; blocks: readonly Block[] }): void {
+  const errors = checkForPublish(post);
   if (errors.length === 0) return;
   throw new BadRequestException({
     statusCode: 400,
@@ -141,6 +145,31 @@ export class PostsService {
       return toDetails({ ...post, ...changes, version: dto.version + 1 });
     };
     return post.publishedAt === null ? withFreeSlug(dto.title, save) : save(post.slug);
+  }
+
+  async publish(user: AuthUser, id: ObjectId, version: number) {
+    const post = await this.findMine(user, id);
+    if (post.status !== 'draft') throw new ConflictException('Samo nacrt može da se objavi');
+    if (post.version !== version) throw this.versionConflict();
+    assertPublishable({ title: post.title, blocks: post.blocks.map(fromBlockDoc) });
+
+    const published = await this.posts.changeStatus(
+      { _id: id, authorId: post.authorId, status: 'draft', version },
+      { status: 'published', publishedAt: post.publishedAt ?? new Date() },
+    );
+    const current = await this.getMine(user, id);
+    if (!published) throw this.versionConflict();
+    return current;
+  }
+
+  async unpublish(user: AuthUser, id: ObjectId) {
+    const unpublished = await this.posts.changeStatus(
+      { _id: id, authorId: new ObjectId(user.id), status: 'published' },
+      { status: 'draft' },
+    );
+    const current = await this.getMine(user, id);
+    if (!unpublished) throw new ConflictException('Samo objavljen blog može da se povuče');
+    return current;
   }
 
   async delete(user: AuthUser, id: ObjectId): Promise<void> {

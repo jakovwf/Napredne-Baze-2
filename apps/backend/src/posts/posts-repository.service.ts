@@ -41,6 +41,17 @@ export class PostsRepositoryService {
     return matchedCount === 1;
   }
 
+  async changeStatus(
+    expected: Pick<PostDoc, '_id' | 'authorId' | 'status'> & { version?: number },
+    changes: Pick<PostDoc, 'status'> & Partial<Pick<PostDoc, 'publishedAt'>>,
+  ): Promise<boolean> {
+    const { matchedCount } = await this.posts.updateOne(expected, {
+      $set: changes,
+      $inc: { version: 1 },
+    });
+    return matchedCount === 1;
+  }
+
   deleteWithRelated(_id: ObjectId, authorId: ObjectId): Promise<boolean> {
     return this.mongo.client.withSession((session) =>
       session.withTransaction(async () => {

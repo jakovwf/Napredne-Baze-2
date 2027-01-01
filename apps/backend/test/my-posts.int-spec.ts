@@ -49,6 +49,9 @@ describe('moji blogovi', () => {
     version: 1,
     ...fields,
   });
+  const publish = (id: string, version: number, agent = author) =>
+    agent.post(`/api/my/posts/${id}/publish`).send({ version });
+  const unpublish = (id: string, agent = author) => agent.post(`/api/my/posts/${id}/unpublish`);
   const patchInDb = (id: string, fields: object) =>
     db.collection('posts').updateOne({ _id: new ObjectId(id) }, { $set: fields });
 
@@ -150,14 +153,68 @@ describe('moji blogovi', () => {
 
   it('izmena objavljenog bloga prolazi proveru za objavu', async () => {
     const { id } = await create({ title: 'Objavljen', blocks: [paragraph] });
-    await patchInDb(id, { status: 'published', publishedAt: new Date() });
+    await publish(id, 1).expect(200);
 
     const { body } = await author
       .put(`/api/my/posts/${id}`)
-      .send(content({ blocks: [{ ...paragraph, text: ' ' }] }))
+      .send(content({ version: 2, blocks: [{ ...paragraph, text: ' ' }] }))
       .expect(400);
     expect(body.errors).toEqual([{ blockId: 'b1', message: expect.any(String) }]);
-    await author.put(`/api/my/posts/${id}`).send(content()).expect(200);
+    await author
+      .put(`/api/my/posts/${id}`)
+      .send(content({ version: 2 }))
+      .expect(200);
+  });
+
+  it('objavljuje i povlači blog, a svaki drugi prelaz daje 409', async () => {
+    const { id } = await create({ title: 'Prelazi', blocks: allBlocks.slice(0, 11) });
+    await unpublish(id).expect(409);
+
+    const published = await publish(id, 1).expect(200);
+    expect(published.body).toMatchObject({ status: 'published', version: 2 });
+    await publish(id, 2).expect(409);
+
+    const draft = await unpublish(id).expect(200);
+    expect(draft.body).toMatchObject({ status: 'draft', version: 3 });
+
+    for (const status of ['scheduled', 'removed']) {
+      await patchInDb(id, { status });
+      await publish(id, 3).expect(409);
+      await unpublish(id).expect(409);
+    }
+  });
+
+  it('objava traži trenutnu verziju', async () => {
+    const { id } = await create({ title: 'Verzija', blocks: [paragraph] });
+    await author.post(`/api/my/posts/${id}/publish`).send({}).expect(400);
+    await publish(id, 2).expect(409);
+
+    const results = await Promise.all([
+      publish(id, 1),
+      author.put(`/api/my/posts/${id}`).send(content({ blocks: [] })),
+    ]);
+    expect(results.map((result) => result.status).sort()).toEqual([200, 409]);
+  });
+
+  it('nedovršen nacrt ne može da se objavi', async () => {
+    const { id } = await create({
+      title: 'Nedovršen',
+      blocks: [paragraph, { id: 'b2', type: 'image', fileId: null, alt: '' }],
+    });
+    const { body } = await publish(id, 1).expect(400);
+    expect(body).toMatchObject({
+      message: [expect.any(String)],
+      errors: [{ blockId: 'b2', message: expect.any(String) }],
+    });
+    const current = await author.get(`/api/my/posts/${id}`).expect(200);
+    expect(current.body).toMatchObject({ status: 'draft', version: 1, publishedAt: null });
+  });
+
+  it('tuđi blog ne može da se objavi ni povuče', async () => {
+    const { id } = await create({ title: 'Tuđa objava', blocks: [paragraph] });
+    await publish(id, 1, other).expect(404);
+    await publish(id, 1).expect(200);
+    await unpublish(id, other).expect(404);
   });
 
   it('zauzet slug dobija sufiks, i pri istovremenom kreiranju', async () => {
@@ -169,7 +226,7 @@ describe('moji blogovi', () => {
     expect(posts.map((post) => post.slug).sort()).toEqual(['isti-naslov-2', 'isti-naslov-3']);
   });
 
-  it('slug prati naslov samo do prve objave', async () => {
+  it('slug prati naslov samo do prve objave, a publishedAt se posle ne menja', async () => {
     const { id } = await create({ title: 'Stari naslov' });
     const renamed = await author
       .put(`/api/my/posts/${id}`)
@@ -177,12 +234,21 @@ describe('moji blogovi', () => {
       .expect(200);
     expect(renamed.body).toMatchObject({ slug: 'novi-naslov', version: 2 });
 
-    await patchInDb(id, { publishedAt: new Date() });
+    const first = await publish(id, 2).expect(200);
+    expect(first.body.publishedAt).toEqual(expect.any(String));
+    await unpublish(id).expect(200);
+
     const locked = await author
       .put(`/api/my/posts/${id}`)
-      .send(content({ title: 'Treći naslov', version: 2 }))
+      .send(content({ title: 'Treći naslov', version: 4 }))
       .expect(200);
-    expect(locked.body).toMatchObject({ title: 'Treći naslov', slug: 'novi-naslov', version: 3 });
+    expect(locked.body).toMatchObject({ title: 'Treći naslov', slug: 'novi-naslov', version: 5 });
+
+    const second = await publish(id, 5).expect(200);
+    expect(second.body).toMatchObject({
+      slug: 'novi-naslov',
+      publishedAt: first.body.publishedAt,
+    });
   });
 
   it('brisanje uklanja i revizije, reakcije i komentare samo tog bloga', async () => {

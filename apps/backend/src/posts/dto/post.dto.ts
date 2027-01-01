@@ -1,4 +1,5 @@
 import { Block, LIMITS, POST_STATUSES, type PostStatus } from '@blog/shared';
+import { applyDecorators } from '@nestjs/common';
 import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -15,6 +16,12 @@ import {
 } from 'class-validator';
 import { IsText, IsTextList } from '../../common/text.validator';
 import { toBlockDto } from './block.dto';
+
+const IsVersion = () =>
+  applyDecorators(
+    IsInt({ message: 'Verzija mora biti ceo broj' }),
+    Min(1, { message: 'Verzija mora biti pozitivan broj' }),
+  );
 
 export abstract class PostContentDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -53,8 +60,12 @@ export class CreatePostDto extends PostContentDto {
 }
 
 export class UpdatePostDto extends PostContentDto {
-  @IsInt({ message: 'Verzija mora biti ceo broj' })
-  @Min(1, { message: 'Verzija mora biti pozitivan broj' })
+  @IsVersion()
+  version!: number;
+}
+
+export class PublishPostDto {
+  @IsVersion()
   version!: number;
 }
 
