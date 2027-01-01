@@ -1,0 +1,13 @@
+@if (tags().length > 0) {
+  <ul aria-label="Tagovi">
+    @for (tag of tags(); track tag) {
+      <li>
+        @if (linked()) {
+          <a class="tag" routerLink="/" [queryParams]="{ tag }">{{ tag }}</a>
+        } @else {
+          <span class="tag">{{ tag }}</span>
+        }
+      </li>
+    }
+  </ul>
+}

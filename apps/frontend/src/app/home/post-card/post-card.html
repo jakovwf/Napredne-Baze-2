@@ -1,0 +1,22 @@
+<mat-card appearance="outlined">
+  @if (coverImageId(); as id) {
+    <a
+      [routerLink]="['/blog', post().slug]"
+      [state]="{ tag: filter() }"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <img [src]="'/api/media/' + id" alt="" loading="lazy" (error)="coverImageId.set(null)" />
+    </a>
+  }
+  <mat-card-content>
+    <h2>
+      <a [routerLink]="['/blog', post().slug]" [state]="{ tag: filter() }">{{ post().title }}</a>
+    </h2>
+    <app-post-meta [post]="post()" />
+    @if (post().excerpt) {
+      <p>{{ post().excerpt }}</p>
+    }
+    <app-tag-list [tags]="post().tags" [linked]="true" />
+  </mat-card-content>
+</mat-card>

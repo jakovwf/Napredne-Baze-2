@@ -2,6 +2,7 @@ import { Block, PostStatus } from '@blog/shared';
 
 export interface PostSummary {
   id: string;
+  slug: string;
   title: string;
   status: PostStatus;
   removedReason: string | null;

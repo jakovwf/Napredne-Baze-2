@@ -68,3 +68,21 @@ a {
     outline-offset: -1px;
   }
 }
+
+.tag {
+  display: inline-block;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+a.tag {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

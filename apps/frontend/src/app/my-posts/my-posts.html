@@ -57,6 +57,7 @@
           </button>
         }
         @if (post.status === 'published') {
+          <a mat-button [routerLink]="['/blog', post.slug]">Pogledaj</a>
           <button
             mat-button
             type="button"

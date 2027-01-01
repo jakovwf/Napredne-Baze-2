@@ -38,7 +38,7 @@ export interface PostRevisionDoc extends Pick<
   savedAt: Date;
 }
 
-export type PostSummaryDoc = Omit<PostDoc, 'blocks' | 'plainText'>;
+export type PostSummaryDoc = Omit<PostDoc, 'blocks' | 'plainText' | 'views'>;
 export type PostChanges = Pick<
   PostDoc,
   | 'slug'

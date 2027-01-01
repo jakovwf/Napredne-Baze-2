@@ -6,6 +6,7 @@ import { HealthModule } from './health/health.module';
 import { MongoModule } from './mongo/mongo.module';
 import { PostsModule } from './posts/posts.module';
 import { MediaModule } from './media/media.module';
+import { ReactionsModule } from './reactions/reactions.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { MediaModule } from './media/media.module';
     AuthModule,
     PostsModule,
     MediaModule,
+    ReactionsModule,
   ],
 })
 export class AppModule {}
