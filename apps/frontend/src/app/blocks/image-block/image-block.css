@@ -1,0 +1,26 @@
+figure {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+
+.placeholder {
+  padding: 48px 16px;
+  border: 1px dashed var(--mat-sys-outline);
+  border-radius: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  text-align: center;
+}
+
+figcaption {
+  margin-top: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9375rem;
+  text-align: center;
+}

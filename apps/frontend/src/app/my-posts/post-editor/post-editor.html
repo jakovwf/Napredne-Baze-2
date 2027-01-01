@@ -1,3 +1,8 @@
-<h1>Izmena bloga</h1>
-<p>Uskoro.</p>
 <a routerLink="/moji-blogovi">Nazad na moje blogove</a>
+@if (post(); as post) {
+  <h1>{{ post.title }}</h1>
+  <app-block-renderer [blocks]="post.blocks" />
+}
+@for (message of errors(); track message) {
+  <p class="error" role="alert">{{ message }}</p>
+}

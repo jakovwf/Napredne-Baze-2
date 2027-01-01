@@ -1,4 +1,4 @@
-import { PostStatus } from '@blog/shared';
+import { Block, PostStatus } from '@blog/shared';
 
 export interface PostSummary {
   id: string;
@@ -7,6 +7,13 @@ export interface PostSummary {
   removedReason: string | null;
   updatedAt: string;
   version: number;
+}
+
+export interface PostDetails extends PostSummary {
+  excerpt: string;
+  tags: string[];
+  coverImageId: string | null;
+  blocks: Block[];
 }
 
 export const STATUS_LABELS: Record<PostStatus, string> = {

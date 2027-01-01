@@ -1,0 +1,11 @@
+ul,
+ol {
+  margin: 0;
+  padding-left: 28px;
+  font-size: 1.125rem;
+}
+
+li {
+  margin: 4px 0;
+  white-space: pre-wrap;
+}

@@ -1,0 +1,40 @@
+@for (block of blocks(); track block.id) {
+  @switch (block.type) {
+    @case ('h1') {
+      <app-heading-block [block]="block" />
+    }
+    @case ('h2') {
+      <app-heading-block [block]="block" />
+    }
+    @case ('h3') {
+      <app-heading-block [block]="block" />
+    }
+    @case ('p') {
+      <app-paragraph-block [block]="block" />
+    }
+    @case ('ul') {
+      <app-list-block [block]="block" />
+    }
+    @case ('ol') {
+      <app-list-block [block]="block" />
+    }
+    @case ('quote') {
+      <app-quote-block [block]="block" />
+    }
+    @case ('code') {
+      <app-code-block [block]="block" />
+    }
+    @case ('table') {
+      <app-table-block [block]="block" />
+    }
+    @case ('image') {
+      <app-image-block [block]="block" />
+    }
+    @case ('callout') {
+      <app-callout-block [block]="block" />
+    }
+    @case ('divider') {
+      <app-divider-block />
+    }
+  }
+}

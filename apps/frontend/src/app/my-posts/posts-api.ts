@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { PostStatus } from '@blog/shared';
 import { Observable } from 'rxjs';
-import { PostSummary } from './post-summary';
+import { PostDetails, PostSummary } from './post-summary';
 
 const URL = '/api/my/posts';
 
@@ -14,6 +14,10 @@ export class PostsApi {
 
   list(status: PostStatus | null): Observable<PostSummary[]> {
     return this.http.get<PostSummary[]>(URL, { params: status ? { status } : {} });
+  }
+
+  get(id: string): Observable<PostDetails> {
+    return this.http.get<PostDetails>(`${URL}/${id}`);
   }
 
   create(title: string): Observable<PostSummary> {
