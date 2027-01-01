@@ -15,7 +15,7 @@ function block(type: string | readonly string[], fields: Schema, required: strin
     required: ['id', 'type', ...required],
     additionalProperties: false,
     properties: {
-      id: { bsonType: 'string', minLength: 1, maxLength: 64 },
+      id: { bsonType: 'string', minLength: 1, maxLength: LIMITS.blocks.idMaxLength },
       type: { enum: typeof type === 'string' ? [type] : [...type] },
       ...fields,
     },

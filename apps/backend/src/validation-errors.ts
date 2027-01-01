@@ -5,7 +5,11 @@ function messages(errors: ValidationError[], path = ''): string[] {
   return errors.flatMap((error) => {
     const property = path ? `${path}.${error.property}` : error.property;
     const own = Object.entries(error.constraints ?? {}).map(([name, message]) =>
-      name === 'whitelistValidation' ? `Nedozvoljeno polje: ${property}` : message,
+      name === 'whitelistValidation'
+        ? `Nedozvoljeno polje: ${property}`
+        : path
+          ? `${path}: ${message}`
+          : message,
     );
     return [...own, ...messages(error.children ?? [], property)];
   });
