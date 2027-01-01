@@ -13,10 +13,14 @@ const isTextList = (value: unknown, minItems: number, maxItems: number, maxLengt
   value.length <= maxItems &&
   value.every((item) => hasLength(item, 0, maxLength));
 
-export function IsText(max: number, min = 0): PropertyDecorator {
+export function IsText(
+  max: number,
+  min = 0,
+  message = `Polje $property mora biti tekst dužine ${min} do ${max} znakova`,
+): PropertyDecorator {
   return ValidateBy(
     { name: 'isText', validator: { validate: (value) => hasLength(value, min, max) } },
-    { message: `Polje $property mora biti tekst dužine ${min} do ${max} znakova` },
+    { message },
   );
 }
 

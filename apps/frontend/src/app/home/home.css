@@ -21,6 +21,25 @@ nav {
   color: var(--mat-sys-on-primary);
 }
 
+.search-info,
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  overflow-wrap: anywhere;
+}
+
+.search-info {
+  justify-content: space-between;
+  margin: 0 0 16px;
+}
+
+.pages {
+  justify-content: center;
+  padding: 16px 0;
+}
+
 .progress {
   height: 4px;
 }

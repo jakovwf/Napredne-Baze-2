@@ -2,7 +2,7 @@
   @if (coverImageId(); as id) {
     <a
       [routerLink]="['/blog', post().slug]"
-      [state]="{ tag: filter() }"
+      [state]="{ listParams: listParams() }"
       tabindex="-1"
       aria-hidden="true"
     >
@@ -11,7 +11,9 @@
   }
   <mat-card-content>
     <h2>
-      <a [routerLink]="['/blog', post().slug]" [state]="{ tag: filter() }">{{ post().title }}</a>
+      <a [routerLink]="['/blog', post().slug]" [state]="{ listParams: listParams() }">{{
+        post().title
+      }}</a>
     </h2>
     <app-post-meta [post]="post()" />
     @if (post().excerpt) {

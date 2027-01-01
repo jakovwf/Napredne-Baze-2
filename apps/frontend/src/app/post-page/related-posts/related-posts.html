@@ -1,0 +1,15 @@
+@if (posts().length > 0) {
+  <section aria-labelledby="related-title">
+    <h2 id="related-title">Srodni blogovi</h2>
+    <ul>
+      @for (post of posts(); track post.slug) {
+        <li>
+          <a [routerLink]="['/blog', post.slug]" [state]="{ listParams: listParams() }">{{
+            post.title
+          }}</a>
+          <app-post-meta [post]="post" />
+        </li>
+      }
+    </ul>
+  </section>
+}

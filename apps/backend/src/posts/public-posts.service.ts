@@ -3,9 +3,11 @@ import { AuthUser } from '@blog/shared';
 import { ObjectId } from 'mongodb';
 import { ReactionsRepositoryService } from '../reactions/reactions-repository.service';
 import { UsersService } from '../users/users.service';
-import { ListPublicPostsDto } from './dto/public-posts.dto';
+import { ListPublicPostsDto, SearchPostsDto } from './dto/public-posts.dto';
 import { PostsRepositoryService } from './posts-repository.service';
-import { formatCursor, parseCursor, PublicCardDoc, TagCount } from './public-post';
+import { formatCursor, parseCursor, PublicCardDoc, PublicPostDoc, TagCount } from './public-post';
+
+const MAX_RELATED = 5;
 
 function toCard(post: PublicCardDoc) {
   return {
@@ -49,8 +51,7 @@ export class PublicPostsService {
   }
 
   async get(slug: string, user?: AuthUser) {
-    const post = await this.posts.findPublishedBySlug(slug);
-    if (!post) throw new NotFoundException('Blog ne postoji');
+    const post = await this.findPublished(slug);
 
     const userId = user && new ObjectId(user.id);
     const [myReactions] = await Promise.all([
@@ -66,7 +67,23 @@ export class PublicPostsService {
     };
   }
 
+  async search({ q, page, limit }: SearchPostsDto) {
+    const { posts, total } = await this.posts.searchPublished(q, (page - 1) * limit, limit);
+    return { posts: posts.map(toCard), total };
+  }
+
+  async listRelated(slug: string) {
+    const { _id, tags } = await this.findPublished(slug);
+    return (await this.posts.listRelated(_id, tags, MAX_RELATED)).map(toCard);
+  }
+
   listTags(): Promise<TagCount[]> {
     return this.posts.countPublishedTags();
+  }
+
+  private async findPublished(slug: string): Promise<PublicPostDoc> {
+    const post = await this.posts.findPublishedBySlug(slug);
+    if (!post) throw new NotFoundException('Blog ne postoji');
+    return post;
   }
 }
